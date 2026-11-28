@@ -1,6 +1,6 @@
 // The Mock / Real toggle, in the header of every page (rule 19). Switching is a server call: POST /api/mode
 // with exactly { source }, then the caller reloads its data. This app has a mock mode only, so Real is shown,
-// disabled, with the server's reason beside it. The banner shows the same mode.
+// disabled, with the server's reason beside it. The mode modal shows the same mode.
 import { api } from '../lib/api.js';
 
 export default function ModeToggle({ info, onSwitched, onRefused }) {

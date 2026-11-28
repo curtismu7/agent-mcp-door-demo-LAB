@@ -5,7 +5,7 @@ import App, { hopFor } from './App.jsx';
 import { FLOW } from './testFlow.js';
 import { setJsonView } from './components/JsonPane.jsx';
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); window.localStorage.clear(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); window.localStorage.clear(); sessionStorage.clear(); });
 beforeEach(() => { window.location.hash = ''; setJsonView('form'); });
 
 const mockFetch = (flow = FLOW) => vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init = {}) => {
@@ -28,17 +28,37 @@ describe('hopFor', () => {
 });
 
 describe('App', () => {
-  it('shows the simulation banner, the Mock / Real toggle with Real unavailable, and the story title', async () => {
+  it('opens on the MOCK modal with the teaching-values line, closes on Got it and stays away this session; no simulation banner remains', async () => {
+    mockFetch();
+    const { unmount } = render(<App />);
+    expect(await screen.findByText(/meets Test Air/)).toBeTruthy();
+    const modal = screen.getByTestId('mode-modal');
+    expect(modal.dataset.mode).toBe('mock');
+    expect(modal.textContent).toMatch(/MOCK/);
+    expect(modal.textContent).toMatch(/teaching value/);
+    expect(modal.textContent).toMatch(/Nothing talks to a real tenant, and this page makes no call to one/);
+    expect(screen.queryByTestId('sim-banner')).toBeNull();
+    expect(document.querySelector('.banner')).toBeNull();
+    fireEvent.click(screen.getByTestId('mode-modal-ok'));
+    expect(screen.queryByTestId('mode-modal')).toBeNull();
+    unmount();
     mockFetch();
     render(<App />);
     expect(await screen.findByText(/meets Test Air/)).toBeTruthy();
-    expect(screen.getByTestId('sim-banner').textContent).toMatch(/MOCK. Simulated/);
+    expect(screen.queryByTestId('mode-modal')).toBeNull();
+  });
+
+  it('shows the Mock / Real toggle with Real unavailable, and the story title', async () => {
+    mockFetch();
+    render(<App />);
+    expect(await screen.findByText(/meets Test Air/)).toBeTruthy();
+    expect(screen.getByTestId('mode-badge').textContent).toBe('MOCK');
     expect(screen.getByTestId('mode-select')).toHaveValue('mock');
     const realOption = screen.getByTestId('mode-select').querySelector('option[value="real"]');
     expect(realOption).toBeDisabled();
   });
 
-  it('shell bar: brand, Mock badge, the current page pill and the TopMenu in header.shell-bar; then <main> with the banner first', async () => {
+  it('shell bar: brand, Mock badge, the current page pill and the TopMenu in header.shell-bar; then <main> with the privilege check first', async () => {
     mockFetch();
     render(<App />);
     await screen.findByText(/meets Test Air/);
@@ -50,7 +70,7 @@ describe('App', () => {
     expect(bar.querySelector('[data-testid=mode-badge]').textContent).toBe('MOCK');
     expect(bar.querySelector('.shell-nav a[aria-current="page"]').textContent).toBe('MCP door');
     expect(bar.querySelector('[data-testid=top-menu]').classList.contains('shell-right')).toBe(true);
-        expect(screen.getByTestId('privilege-check').nextElementSibling).toBe(screen.getByTestId('sim-banner'));
+    expect(document.querySelector('main').firstElementChild).toBe(screen.getByTestId('privilege-check'));
     expect(screen.getByRole('heading', { level: 2, name: /meets Test Air/ })).toBeTruthy();
     expect(bar.querySelector('#workspace-id')).toBeNull();
     expect(document.querySelector('main #workspace-id')).not.toBeNull();
@@ -65,7 +85,7 @@ describe('App', () => {
     await waitFor(() => expect(spy.mock.calls.some(([u, o]) => String(u).endsWith('/api/mode') && o?.method === 'POST' && o.body === JSON.stringify({ source: 'mock' }))).toBe(true));
     // the data reloaded after the switch
     await waitFor(() => expect(spy.mock.calls.some(([u]) => String(u).endsWith('/api/flow'))).toBe(true));
-    expect(screen.getByTestId('sim-banner').textContent).toMatch(/MOCK. Simulated/);
+    expect(screen.getByTestId('mode-badge').textContent).toBe('MOCK');
     // Real is disabled: selecting it cannot post
     const posts = spy.mock.calls.filter(([u, o]) => String(u).endsWith('/api/mode') && o?.method === 'POST').length;
     await userEvent.selectOptions(screen.getByTestId('mode-select'), 'real');
@@ -81,14 +101,13 @@ describe('App', () => {
     expect(screen.getByTestId('mode-select').querySelector('option[value="real"]')).toBeDisabled();
   });
 
-  it('the banner and the toggle are there even when the story cannot be loaded', async () => {
+  it('the mode modal and the toggle are there even when the story cannot be loaded', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
     render(<App />);
     expect((await screen.findByRole('alert')).textContent).toMatch(/Could not load/);
-    expect(screen.getByTestId('sim-banner')).toBeTruthy();
+    expect(screen.getByTestId('mode-modal').dataset.mode).toBe('mock');
     expect(screen.getByTestId('top-menu')).toBeTruthy();
-        expect(screen.getByTestId('privilege-check').nextElementSibling).toBe(screen.getByTestId('sim-banner'));
-    expect(screen.getByTestId('sim-banner').nextElementSibling).toBe(screen.getByRole('alert'));
+    expect(screen.getByTestId('privilege-check').nextElementSibling).toBe(screen.getByRole('alert'));
   });
 
   it('a #hop-2 link opens that hop', async () => {
@@ -106,12 +125,12 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByTestId('track-now').textContent).toMatch(/say two/));
   });
 
-  it('presenter mode keeps the banner and the toggle; the arrow keys walk the hops; Reset returns to the list and posts a reset', async () => {
+  it('presenter mode keeps the mode modal and the toggle; the arrow keys walk the hops; Reset returns to the list and posts a reset', async () => {
     const spy = mockFetch();
     render(<App />);
     await screen.findByText(/meets Test Air/);
     fireEvent.click(screen.getByRole('button', { name: 'Presenter' }));
-    expect(screen.getByTestId('sim-banner')).toBeTruthy();
+    expect(screen.getByTestId('mode-modal')).toBeTruthy();
     expect(screen.getByTestId('top-menu')).toBeTruthy();
     expect(screen.queryByText('intro text')).toBeNull();
     act(() => { fireEvent.keyDown(window, { key: 'ArrowRight' }); });

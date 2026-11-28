@@ -12,7 +12,7 @@ The walkthrough: the company publishes its connector to the AI assistant's catal
 
 **Mock mode (the default, and the only mode).** Everything runs in this process with no setup: the story, every host (all end in `.example` or `.invalid`), every token (labelled "MOCK: teaching values only"), the approval, and the W3C `traceparent` shown for each hop. A netguard refuses every non-loopback socket, DNS lookup, fetch and UDP send, and a test proves zero attempts. No tenant, no credentials, no outbound network.
 
-**Live mode.** This app has none, so the Live button in the header is shown but disabled, with the reason beside it. `MODE=live` is refused, never silently turned into mock. The banner says what is simulated on every view, presenter mode included.
+**Live mode.** This app has none, so the Live button in the header is shown but disabled, with the reason beside it. `MODE=live` is refused, never silently turned into mock. The page opens on a MOCK modal that says what is simulated (shown once per browser session, presenter mode included).
 
 ## Run from a clone
 
@@ -32,7 +32,7 @@ Using it:
 
 - **Talk track:** pick a hop to jump to it; the panel shows what to say. **Simulate** walks the 22 arrows; **Speed** sets the time per step; the **movie reel** jumps to any message and shows its wire form, the participants' details and the mock `traceparent`.
 - **Movable boxes:** drag a participant box along the top; its lifeline and every arrow move with it. **Reset** (step bar) or **Reset demo** (header) puts the boxes back and refits the view.
-- **Presenter:** the Presenter button (or `P`) hides the intro and enlarges the talk track. `→` next, `←` back, `Esc` leaves. The banner and the Mock / Live toggle stay.
+- **Presenter:** the Presenter button (or `P`) hides the intro and enlarges the talk track. `→` next, `←` back, `Esc` leaves. The Mock / Live toggle stays.
 - **Workspace:** the Workspace field (default `default`) scopes the mock trace. Two workspaces never share a trace id; **Reset demo** clears the current workspace only.
 - **Branding:** copy `customer.config.example.json` to `customer.config.json` and edit the three cast values (`brand`, `program`, `host`). It is git-ignored and read on every request. The story text uses `{{castBrand}}`, `{{castProgram}}` and `{{castHost}}` tokens, and a test fails on any undefined token.
 - **Diagram data:** the story is `diagram-studio/1` JSON in `server/diagrams/` (`mcp-door.json`, plus `mcp-door.annotations.json` for the payloads and reel details), loaded by name. Nothing builds nodes or edges by hand.
@@ -65,7 +65,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The header of the page has a **Mock / Live** toggle, and the banner shows the same mode. Mock is pressed. Live is disabled because this walkthrough has no live backend; hover it, or read the hint beside it, for the reason. `GET /api/mode` returns `{ mode, available, live }`, and there is no route that switches mode.
+The header of the page has a **Mock / Live** toggle, and the page opens on a MOCK modal that says the same. Mock is pressed. Live is disabled because this walkthrough has no live backend; hover it, or read the hint beside it, for the reason. `GET /api/mode` returns `{ mode, available, live }`, and there is no route that switches mode.
 
 ## Health, doctor and reset
 
