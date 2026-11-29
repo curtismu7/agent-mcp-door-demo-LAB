@@ -36,7 +36,7 @@ describe('App', () => {
     expect(modal.dataset.mode).toBe('mock');
     expect(modal.textContent).toMatch(/MOCK/);
     expect(modal.textContent).toMatch(/teaching value/);
-    expect(modal.textContent).toMatch(/Nothing talks to a real tenant, and this page makes no call to one/);
+    expect(modal.textContent).toMatch(/This page makes no call to a tenant or gateway: the gateway card only reports that Real is unavailable/);
     expect(screen.queryByTestId('sim-banner')).toBeNull();
     expect(document.querySelector('.banner')).toBeNull();
     fireEvent.click(screen.getByTestId('mode-modal-ok'));
