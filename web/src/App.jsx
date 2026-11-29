@@ -81,7 +81,7 @@ export default function App() {
   }, []);
   useEffect(() => load(), [load, workspace]);
 
-  // Rule 19: after a mode switch (or a refusal) the view reloads, so the banner and every hop show the mode the server answered with.
+  // Rule 19: after a mode switch (or a refusal) the view reloads, so the header mode and every hop show the mode the server answered with.
   const [modeNote, setModeNote] = useState('');
   const onModeSwitched = () => { setModeNote(''); load(); };
   const onModeRefused = (reason) => setModeNote(reason);

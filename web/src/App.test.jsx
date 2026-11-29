@@ -133,6 +133,10 @@ describe('App', () => {
     expect(screen.getByTestId('mode-modal')).toBeTruthy();
     expect(screen.getByTestId('top-menu')).toBeTruthy();
     expect(screen.queryByText('intro text')).toBeNull();
+    // the modal owns the keyboard while it is open: an arrow key reaches nothing behind it
+    act(() => { fireEvent.keyDown(document.body, { key: 'ArrowRight' }); });
+    expect(screen.queryByTestId('track-now')).toBeNull();
+    fireEvent.click(screen.getByTestId('mode-modal-ok'));
     act(() => { fireEvent.keyDown(window, { key: 'ArrowRight' }); });
     await waitFor(() => expect(screen.getByTestId('track-now').textContent).toMatch(/say one/));
     act(() => { fireEvent.keyDown(window, { key: 'ArrowRight' }); fireEvent.keyDown(window, { key: 'ArrowRight' }); });
