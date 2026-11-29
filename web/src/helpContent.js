@@ -25,7 +25,7 @@ export const HELP_SECTIONS = [
     heading: "Mock and Real",
     body: [
       "Mock is the default and the only story: everything runs in this process with no setup.",
-      "The Live button in the header is shown but disabled, with the reason beside it — this walkthrough has no live backend. In this build Real is one live call through the SE PingOne Privilege gateway: the Privilege gateway check card runs one tools/list through the door with an agent access key, then one tools/call probe of a tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come back unaltered (keys scrubbed); the settings keys are AMD_GW_URL, AMD_GW_APPS and AMD_GW_KEY_<NAME>."
+      "The Live button in the header is shown but disabled, with the reason beside it — this walkthrough has no live backend, so nothing here calls a gateway. Real, when a build has it, is one live call through the SE PingOne Privilege gateway: the Privilege gateway check card would run one tools/list through the door with an agent access key, then one tools/call probe of a tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come back unaltered (keys scrubbed); the settings keys are AMD_GW_URL, AMD_GW_APPS and AMD_GW_KEY_<NAME>."
     ]
   }
 ];

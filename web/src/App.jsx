@@ -36,9 +36,9 @@ export const hopFor = (hops, step) => (step < 0 ? null : hops.find((h) => step >
 
 // Rule 2: the page opens on the Real-or-mock modal (shared mode-modal). This lab has a mock mode only (the server refuses MODE=live), so the mode is fixed
 // and there is no Real line to write: Live stays disabled in the toggle. /api/info always says realAvailable:false, so the page's gateway card never calls
-// POST /api/gateway-check (the route would call a configured door if hit directly), and the line says only what the page does.
+// POST /api/gateway-check, and that route is gated by mode on the server (409 mock_mode before any network access), so the line holds for the server too.
 export const MODE_LINES = {
-  mock: 'Every host, token, approval and trace id here is a teaching value. This page makes no call to a tenant or gateway: the gateway card only reports that Real is unavailable.',
+  mock: 'Every host, token, approval and trace id here is a teaching value. Nothing here calls a tenant or gateway: the gateway card only reports that Real is unavailable.',
 };
 
 export default function App() {

@@ -55,17 +55,17 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     res.set('Cache-Control', 'no-store');
     const next = req.body?.source;
     if (next !== 'mock' && next !== 'real') return res.status(400).json({ error: 'bad_mode', message: 'source must be exactly "mock" or "real"' });
-    if (next === 'real') {
-      const door = realDoorFrom();
-      if (!door) return res.status(409).json({ ...modeInfo(), error: 'real_not_available', message: LIVE_UNAVAILABLE });
-      return res.json({ source: 'real', realAvailable: true, doors: door.apps, gateway: door.origin });
-    }
+    // Mock is the only mode in this build (modeInfo().source is always 'mock'), so a switch to Real is always refused: a configured
+    // door does not change that, and the reply must not say Real is available when /api/info and the gateway-check gate say it is not.
+    if (next === 'real') return res.status(409).json({ ...modeInfo(), error: 'real_not_available', message: LIVE_UNAVAILABLE });
     return res.json(modeInfo());
   });
   // Reset clears this workspace's mock trace (a new trace id) and nothing else; other workspaces are untouched.
   api.post('/reset', (req, res) => { const w = workspaces.reset(req.workspace.id); res.json({ reset: 'ok', workspace: w.id, resets: w.resets }); });
-  // One real gateway check: tools/list through the door, then the gateway's refusal for a tool nothing grants.
+  // One real gateway check: tools/list through the door, then the gateway's refusal for a tool nothing grants. Gated by mode: while the lab is
+  // in Mock (always, in this build) it answers 409 before it reads any gateway setting, builds a door, permits a netguard origin or touches the network.
   api.post('/gateway-check', async (req, res) => {
+    if (modeInfo().source !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'Mock mode: no gateway is called. This walkthrough has no live backend.' });
     const door = realDoorFrom();
     if (!door) return res.status(409).json({ error: 'real_not_available', message: 'Real is not configured (the AMD_* settings are missing).' });
     if (req.body && Object.keys(req.body).some((k) => !['app', 'caller'].includes(k))) return res.status(400).json({ error: 'bad_request', detail: 'the only accepted body fields are { "app", "caller" }' });

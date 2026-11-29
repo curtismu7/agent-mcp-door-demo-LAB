@@ -110,7 +110,9 @@ npm test
 
 ## Real mode: through the PingOne Privilege gateway
 
-Real mode here is one live call through the SE PingOne Privilege gateway
+**This build is Mock only: Real is not reachable.** `POST /api/mode` with `real` is always `409`, and `POST /api/gateway-check` is gated by mode: it answers `409 {"error":"mock_mode"}` before it reads any gateway setting, builds a door or touches the network, even when the `AMD_GW_*` settings exist, and netguard permits no gateway origin. The rest of this section describes the hop a Real mode would run.
+
+Real mode here would be one live call through the SE PingOne Privilege gateway
 (`https://mcpgw.ai-demo.ping-devops.com`) with an agent access key from the shared settings
 file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 
@@ -123,7 +125,7 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Caller | agent access key `AMD_GW_KEY_LAB_AGENT` (write-only, never shown) |
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
+**What would run in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
 page) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `AMD_GW_URL`, `AMD_GW_APPS`,

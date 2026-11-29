@@ -19,7 +19,7 @@ Tier: Demo. A member's own AI agent reaches an enterprise MCP door: a movable Re
 
 ## Rules that bite
 
-- Loopback bind only (0.0.0.0 inside Docker only, published on 127.0.0.1); Host check; same-origin writes; zero outbound network (netguard with self-test and a mutation test); no customer, tenant, product-owner or personal names or ids; only `.example` / `.invalid` hosts.
+- Loopback bind only (0.0.0.0 inside Docker only, published on 127.0.0.1); Host check; same-origin writes; zero outbound network (netguard with self-test and a mutation test; `POST /api/gateway-check` is gated by mode and always 409s here, before any network access or netguard permit, even with `AMD_GW_*` set); no customer, tenant, product-owner or personal names or ids; only `.example` / `.invalid` hosts.
 - Styling: the vendored `web/src/standalone-ui.css` is byte-identical to the parent's `shared/standalone-ui.css` (never edit it; re-vendor). App CSS: tokens only, no colour literals, no `!important`, no italics, no `prefers-color-scheme`, no id selectors, kebab-case BEM, breakpoints 600 and 900. A repo test checks it.
 - Diagram text is rendered as text, never HTML. A row's height comes from explicit line breaks, so `wrapText` breaks long messages; payloads are monospace.
 - Do not use `crypto.generateKeyPair(Sync)` for EC. Show tokens raw (education) but never a real credential.
