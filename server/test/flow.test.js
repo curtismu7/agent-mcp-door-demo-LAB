@@ -61,6 +61,7 @@ test('the default cast is AirGuard Airlines, and the rendered default run names 
   const rendered = JSON.stringify(flow) + storyText('mcp-door');
   assert.ok(rendered.includes('AirGuard Airlines'));
   assert.deepEqual(unfilled(rendered, DEFAULT_CAST), []);
+  assert.ok(!/\ba AirGuard/i.test(rendered), 'the story must not put "a" before AirGuard (use "the" or "member of")');
   const retired = ['Fabrikam', 'Northwind', 'Contoso', 'Harbor', 'Vellum', 'Skyline', 'Meridian', 'Tessera', 'SkyHigh', 'AeroGuard Air', 'Larkspur', 'Aurelia', 'Mock Air'];
   for (const name of retired) assert.ok(!rendered.toLowerCase().includes(name.toLowerCase()), `retired name in the rendered default run: ${name}`);
 });

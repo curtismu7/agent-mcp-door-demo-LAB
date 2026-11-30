@@ -2,7 +2,7 @@
   "schema": "diagram-studio/1",
   "id": "mcp-door",
   "title": "A member's agent meets {{castBrand}}'s MCP door",
-  "lede": "How a {{castProgram}} member's own AI agent reaches {{castBrand}}: discover, register, consent, per-call token exchange, gateway, policy decision, human approval, audit. The agent is never trusted; every hop past discovery is inside {{castBrand}}'s boundary.",
+  "lede": "How the {{castProgram}} member's own AI agent reaches {{castBrand}}: discover, register, consent, per-call token exchange, gateway, policy decision, human approval, audit. The agent is never trusted; every hop past discovery is inside {{castBrand}}'s boundary.",
   "groups": {
     "member": {
       "label": "The member's side",

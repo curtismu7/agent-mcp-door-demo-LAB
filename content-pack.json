@@ -139,7 +139,7 @@
     {
       "id": "try-hop-1",
       "label": "Hop 1: Publish once, get it free",
-      "description": "Northwind Air lists its connector in the assistant's catalog once. After that a member adds it from the catalog for free: nothing to install, no account to create. Sign-in and consent come on first use.",
+      "description": "AirGuard Airlines lists its connector in the assistant's catalog once. After that a member adds it from the catalog for free: nothing to install, no account to create. Sign-in and consent come on first use.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -153,7 +153,7 @@
     {
       "id": "try-hop-2",
       "label": "Hop 2: Discover",
-      "description": "The agent knocks with no token and gets a 401 that points at the metadata. The door advertises itself; nobody at Northwind Air is involved.",
+      "description": "The agent knocks with no token and gets a 401 that points at the metadata. The door advertises itself; nobody at AirGuard Airlines is involved.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -167,7 +167,7 @@
     {
       "id": "try-hop-3",
       "label": "Hop 3: Register",
-      "description": "The agent registers itself with a client document. Now Northwind Air has an identity to name in consent, scope, and switch off.",
+      "description": "The agent registers itself with a client document. Now AirGuard Airlines has an identity to name in consent, scope, and switch off.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -225,7 +225,7 @@
     {
       "id": "try-hop-7",
       "label": "Hop 7: Approve",
-      "description": "The approval happens in Northwind Air's own app, naming the exact redemption. One approval, one action, and a timeout means no.",
+      "description": "The approval happens in AirGuard Airlines's own app, naming the exact redemption. One approval, one action, and a timeout means no.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -293,17 +293,17 @@
     {
       "id": "S01",
       "title": "Publish once, get it free",
-      "say": "Northwind Air lists its connector in the assistant's catalog once. After that a member adds it from the catalog for free: nothing to install, no account to create. Sign-in and consent come on first use."
+      "say": "AirGuard Airlines lists its connector in the assistant's catalog once. After that a member adds it from the catalog for free: nothing to install, no account to create. Sign-in and consent come on first use."
     },
     {
       "id": "S02",
       "title": "Discover",
-      "say": "The agent knocks with no token and gets a 401 that points at the metadata. The door advertises itself; nobody at Northwind Air is involved."
+      "say": "The agent knocks with no token and gets a 401 that points at the metadata. The door advertises itself; nobody at AirGuard Airlines is involved."
     },
     {
       "id": "S03",
       "title": "Register",
-      "say": "The agent registers itself with a client document. Now Northwind Air has an identity to name in consent, scope, and switch off."
+      "say": "The agent registers itself with a client document. Now AirGuard Airlines has an identity to name in consent, scope, and switch off."
     },
     {
       "id": "S04",
@@ -323,7 +323,7 @@
     {
       "id": "S07",
       "title": "Approve",
-      "say": "The approval happens in Northwind Air's own app, naming the exact redemption. One approval, one action, and a timeout means no."
+      "say": "The approval happens in AirGuard Airlines's own app, naming the exact redemption. One approval, one action, and a timeout means no."
     },
     {
       "id": "S08",
