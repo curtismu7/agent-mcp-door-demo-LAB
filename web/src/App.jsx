@@ -15,6 +15,7 @@ import HelpDialog from "./help-dialog/HelpDialog.jsx";
 import { HELP_SECTIONS } from "./helpContent";
 import talkMd from "../../docs/talk-track.md?raw";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 const THEME_KEY = "mcpdoor.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
@@ -33,8 +34,12 @@ export const APP_NAME = 'Agent Meets the MCP Door LAB';
 // The hop the focused message belongs to (null while the walkthrough is off).
 export const hopFor = (hops, step) => (step < 0 ? null : hops.find((h) => step >= h.first && step <= h.last) || null);
 
-// Rule 2: the banner is on every view, presenter mode and the error view included, and says what is simulated and in which mode.
-export const bannerText = 'Every host, token, approval and trace id here is a teaching value. Nothing talks to a real tenant, and this page makes no call to one.';
+// Rule 2: the page opens on the Real-or-mock modal (shared mode-modal). This lab has a mock mode only (the server refuses MODE=live), so the mode is fixed
+// and there is no Real line to write: Live stays disabled in the toggle. /api/info always says realAvailable:false, so the page's gateway card never calls
+// POST /api/gateway-check, and that route is gated by mode on the server (409 mock_mode before any network access), so the line holds for the server too.
+export const MODE_LINES = {
+  mock: 'Every host, token, approval and trace id here is a teaching value. Nothing here calls a tenant or gateway: the gateway card only reports that Real is unavailable.',
+};
 
 export default function App() {
   const [flow, setFlow] = useState(null);
@@ -77,7 +82,7 @@ export default function App() {
   }, []);
   useEffect(() => load(), [load, workspace]);
 
-  // Rule 19: after a mode switch (or a refusal) the view reloads, so the banner and every hop show the mode the server answered with.
+  // Rule 19: after a mode switch (or a refusal) the view reloads, so the header mode and every hop show the mode the server answered with.
   const [modeNote, setModeNote] = useState('');
   const onModeSwitched = () => { setModeNote(''); load(); };
   const onModeRefused = (reason) => setModeNote(reason);
@@ -154,9 +159,6 @@ export default function App() {
       </header>
     <main id="main" className={`app${presenter ? ' app--presenter' : ''}`}>
       <PrivilegeCheck />
-      <div className="banner" role="note" data-testid="sim-banner" data-state={flow?.mode === 'live' ? 'live' : 'mock'}>
-        <strong>{modeWord}. Simulated.</strong> {bannerText}
-      </div>
       {error && <p role="alert" className="app__error">Could not load the walkthrough: {error}. Run <code>npm run doctor</code>.</p>}
       {modeNote && <p className="app__note" role="status" data-testid="mode-note">{modeNote}</p>}
       {resetNote && <p className="app__note" role="status">{resetNote}</p>}
@@ -207,6 +209,7 @@ export default function App() {
       <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/agent-mcp-door-demo-LAB#readme" />
 
     </main>
+    <ModeModal mode="mock" lines={MODE_LINES} storageKey="mcpdoor-mode" />
     </>
   );
 }

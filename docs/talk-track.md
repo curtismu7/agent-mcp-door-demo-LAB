@@ -2,7 +2,7 @@
 
 9 hops, one short paragraph each. The app shows the same text in the talk-track panel: pick a hop (or press the right arrow) and the panel says what to tell the room while the diagram highlights the arrows of that hop.
 
-Presenter mode (the Presenter button, or `P`) hides the intro and enlarges the panel. `→` next, `←` back, `Esc` leaves. The simulation banner and the Mock / Live toggle stay on screen.
+Presenter mode (the Presenter button, or `P`) hides the intro and enlarges the panel. `→` next, `←` back, `Esc` leaves. The Mock / Live toggle stays on screen.
 
 1. **Publish once, get it free.** Northwind Air lists its connector in the assistant's catalog once. After that a member adds it from the catalog for free: nothing to install, no account to create. Sign-in and consent come on first use.
 2. **Discover.** The agent knocks with no token and gets a 401 that points at the metadata. The door advertises itself; nobody at Northwind Air is involved.

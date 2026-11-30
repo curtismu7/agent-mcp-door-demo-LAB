@@ -1,5 +1,5 @@
 /* App layout. Colours, fonts, controls and dark mode come from standalone-ui.css; this file adds layout only. */
-/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 2200px column; the simulation banner is its first child.
+/* Page frame (STANDALONE-UI-PATTERNS.md section 3): one centred 2200px column; the privilege check is its first child.
    The shared sheet gives the body its 16px side gutter, so the frame only adds vertical space. */
 .app {
   max-width: 2200px;
@@ -106,7 +106,7 @@ html { font-size: var(--fs, 16px); }
   margin-left: auto;
 }
 
-/* The page's own title row, below the banner: story title and intro, the workspace field at the right. */
+/* The page's own title row, below the privilege check: story title and intro, the workspace field at the right. */
 .page-head {
   display: flex;
   flex-wrap: wrap;
@@ -365,7 +365,7 @@ html { font-size: var(--fs, 16px); }
   font-weight: 700;
 }
 
-/* Presenter mode: less chrome, bigger talk track. The simulation banner stays. */
+/* Presenter mode: less chrome, bigger talk track. */
 .app--presenter .track__now h2 {
   font-size: 24px;
 }

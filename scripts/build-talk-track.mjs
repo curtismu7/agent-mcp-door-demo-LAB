@@ -15,7 +15,7 @@ export function buildTalkTrack() {
     '',
     `${flow.hops.length} hops, one short paragraph each. The app shows the same text in the talk-track panel: pick a hop (or press the right arrow) and the panel says what to tell the room while the diagram highlights the arrows of that hop.`,
     '',
-    'Presenter mode (the Presenter button, or `P`) hides the intro and enlarges the panel. `→` next, `←` back, `Esc` leaves. The simulation banner and the Mock / Live toggle stay on screen.',
+    'Presenter mode (the Presenter button, or `P`) hides the intro and enlarges the panel. `→` next, `←` back, `Esc` leaves. The Mock / Live toggle stays on screen.',
     '',
     ...flow.hops.map((h) => `${h.n}. **${h.title}.** ${h.say}`),
     '',
