@@ -27,7 +27,7 @@
   ],
   "details": {
     "catalog": "The AI assistant vendor's catalog (for example ChatGPT's app directory). {{castBrand}} submits its connector once; the vendor reviews and lists it; members add it from the catalog at no cost. The catalog never holds member credentials: sign-in and consent still happen at {{castBrand}}'s own identity provider on first use.",
-    "member": "A {{castProgram}} member. Authenticates {{castBrand}} from the agent, but {{castBrand}} never sees the member credentials and the agent never sees the member session.",
+    "member": "A member of {{castProgram}}. Authenticates {{castBrand}} from the agent, but {{castBrand}} never sees the member credentials and the agent never sees the member session.",
     "agent": "Whatever the member brought: ChatGPT in a browser, a mobile assistant, a coding CLI. {{castBrand}} controls none of it and trusts none of it. It holds no standing credential; it mints a token per call.",
     "door": "The only internet-facing hop. PingGateway MCP module: validates aud and scope, tool allowlist, audit per call. No direct agent-to-resource path exists on the network.",
     "pingone": "PingOne: sign-in with passkey or MFA, consent through the Agreement step, CIMD or direct-API client registration, and RFC 8693 token exchange. Issues bearer tokens only (no DPoP, no mTLS binding).",

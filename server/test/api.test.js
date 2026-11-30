@@ -30,7 +30,7 @@ test('GET /api/flow returns the filled story; customer.config.json is read on ea
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'door-')), 'customer.config.json');
   await withServer(async (url) => {
     let j = await (await fetch(`${url}/api/flow`)).json();
-    assert.match(j.title, /Northwind Air/);
+    assert.match(j.title, /AirGuard Airlines/);
     assert.equal(j.payloads.length, 22);
     assert.equal(j.hops.length, 9);
     fs.writeFileSync(file, JSON.stringify({ cast: { brand: 'Skyline Air' } }));

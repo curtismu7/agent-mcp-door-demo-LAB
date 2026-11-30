@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Default cast is now AirGuard Airlines (program AirGuard Miles, host `airguard`), was Northwind Air; story, content pack and talk track regenerated with `npm run content-pack`; a test sweeps the rendered default run for retired brand names. This lab has no vertical packs, so there is no selector or `finance`/`retail` id to keep: `customer.config.json` still overrides the three cast values.
 - Verification mark in the header: the shared `VerifyMark` (vendored byte for byte from AI-DEMO-Standalone `shared/verify-mark`, pinned) shows this lab's Verified / In progress mark from the demo shelf, inside the top menu beside the Shelf link. It reads the same `GET /api/shelf` call the Shelf link makes (with the same `x-workspace` header), so it shows through the lab-proxy and nothing when the lab is opened on its own port, when the shelf has no mark for it, or when the shelf is unreachable.
 
 ## 0.2.0 (LAB conversion)
