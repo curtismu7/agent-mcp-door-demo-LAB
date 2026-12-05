@@ -83,8 +83,8 @@ html { font-size: var(--fs, 16px); }
   .shell-bar .top-menu__row > .tbtn.shell__menu { display: inline-flex; }
 }
 /* The pinned dialog computes its desktop position on mount. Keep that geometry within
-   the compact viewport after a wide-to-compact resize; <=600px is already a bottom sheet. */
-@media (min-width: 601px) and (max-width: 939px) {
+   the compact tool viewport after a wide-to-compact resize; <=600px is already a bottom sheet. */
+@media (min-width: 601px) and (max-width: 1399px) {
   .fd-panel[data-placement] {
     left: max(8px, min(var(--fd-x), calc(100vw - var(--fd-w) - 8px)));
     width: min(var(--fd-w), calc(100vw - 16px));
