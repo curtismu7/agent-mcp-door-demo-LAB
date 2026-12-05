@@ -7,6 +7,14 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
+// Regression: the original CI URL read mutable main after conversion, not the pinned snapshot (2026-12-05).
+test('CI compares the converted stylesheet to its immutable canonical commit', () => {
+  const ci = read('.github/workflows/ci.yml');
+  const canonical = 'https://raw.githubusercontent.com/curtismu7/AI-DEMO-Standalone/da1b968c1eb3b4824cc2a685fb261a6a5669a052/shared/standalone-ui.css';
+  assert.ok(ci.includes(`STANDALONE_UI_CANONICAL_URL=${canonical} bash scripts/check-ui-standard.sh`));
+  assert.equal(ci.includes('/AI-DEMO-Standalone/main/shared/standalone-ui.css'), false);
+});
+
 test('the files the standalone rules ask for are present', () => {
   for (const f of ['README.md', 'CLAUDE.md', 'LICENSE', 'Dockerfile', 'docker-compose.yml', '.github/workflows/ci.yml', 'docs/talk-track.md', 'docs/safety.md', 'docs/shelf-entry.json', 'content-pack.json', 'customer.config.example.json', 'scripts/doctor.mjs', 'scripts/reset.mjs', 'web/src/standalone-ui.css']) {
     assert.ok(fs.existsSync(path.join(root, f)), f);
@@ -88,7 +96,7 @@ test('the README follows the standard: LAB title, Tier, Repo, run from a clone, 
 });
 
 // The CSS standard, checked here so CI catches it without the parent repo: tokens only, no !important, no italics,
-// no prefers-color-scheme, no id selectors, no camelCase classes, breakpoints 600 and 900 only (app stylesheets, not the vendored shared ones: standalone-ui.css, JsonPane.css, top-menu.css, privilege-check.css and mode-modal.css, each vendored byte for byte with its own sha256 pin).
+// no prefers-color-scheme, no id selectors, no camelCase classes; final-UI compact endpoint pairs plus the existing 900px content query (app stylesheets, not the vendored shared ones: standalone-ui.css, JsonPane.css, top-menu.css, privilege-check.css and mode-modal.css, each vendored byte for byte with its own sha256 pin).
 test('app CSS follows the CSS standard', () => {
   const dir = path.join(root, 'web/src');
   const files = [];
@@ -105,17 +113,20 @@ test('app CSS follows the CSS standard', () => {
     assert.doesNotMatch(t, /prefers-color-scheme/, `${name}: prefers-color-scheme`);
     assert.doesNotMatch(t, /(^|[\s,>+~])#[A-Za-z][\w-]*\s*[,{]/m, `${name}: id selector`);
     assert.doesNotMatch(t, /\.[a-z]+[A-Z][A-Za-z0-9]*[\s,{:.>]/, `${name}: camelCase class`);
-    for (const m of t.matchAll(/@media[^{]*\((?:max|min)-width:\s*(\d+)px/g)) assert.ok(['600', '900'].includes(m[1]), `${name}: breakpoint ${m[1]}`);
+    for (const m of t.matchAll(/@media[^{]*\((?:max|min)-width:\s*(\d+)px/g)) assert.ok(['599', '600', '900', '939', '940', '1199', '1200', '1399', '1400', '1799', '1800'].includes(m[1]), `${name}: breakpoint ${m[1]}`);
   }
 });
 
 test('the web page loads nothing from outside: no http(s) URL in the app source or index.html', () => {
   const hits = [];
+  // Canonical TopMenu's optional Postman prop is the only user-triggered remote
+  // download; this lab does not pass that prop and its source remains pinned.
+  const optionalPostmanDownload = /https:\/\/raw\.githubusercontent\.com\/\$\{postman\.repo\}\/main\/postman/g;
   const walk = (d) => {
     for (const n of fs.readdirSync(d)) {
       const p = path.join(d, n);
       if (fs.statSync(p).isDirectory()) walk(p);
-      else if (/\.(jsx?|css|html)$/.test(n) && !/\.test\./.test(n) && n !== 'standalone-ui.css' && /https?:\/\/(?!github\.com\/curtismu7)/.test(fs.readFileSync(p, 'utf8'))) hits.push(path.relative(root, p));
+      else if (/\.(jsx?|css|html)$/.test(n) && !/\.test\./.test(n) && n !== 'standalone-ui.css' && /https?:\/\/(?!github\.com\/curtismu7)/.test(fs.readFileSync(p, 'utf8').replace(optionalPostmanDownload, ''))) hits.push(path.relative(root, p));
     }
   };
   walk(path.join(root, 'web/src'));
