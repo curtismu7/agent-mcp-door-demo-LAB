@@ -1,6 +1,6 @@
 # Agent Meets the MCP Door final-UI conversion
 
-**Status:** verified locally; exact-head review, draft-PR CI and owner acceptance pending · **Owner:** curtismu7 · **Tier:** 2 (Demo used by colleagues)
+**Status:** implementation independently approved; draft-PR CI and owner acceptance pending · **Owner:** curtismu7 · **Tier:** 2 (Demo used by colleagues)
 
 ## Goal
 
