@@ -7,9 +7,9 @@ import { useStepper } from './hooks/useStepper.js';
 import { REFIT_EVENT } from './hooks/useFit.js';
 import { api, chooseWorkspace, currentWorkspace } from './lib/api.js';
 import { buildNodeDetail, buildReelSteps } from './lib/reel.js';
-import ShelfLink from "./components/ShelfLink.jsx";
-import VerifyMark from "./components/VerifyMark.jsx";
-import TopMenu, { applyFontSize } from './top-menu/TopMenu.jsx';
+import { applyFontSize } from './top-menu/TopMenu.jsx';
+import packageInfo from '../package.json';
+import ShellMenu, { ShellNavigation } from './components/ShellMenu.jsx';
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
 import HelpDialog from "./help-dialog/HelpDialog.jsx";
 import { HELP_SECTIONS } from "./helpContent";
@@ -141,24 +141,23 @@ export default function App() {
           <h1>{APP_NAME}</h1>
           <span className={`shell-badge${flow?.mode === 'live' ? ' shell-badge--real' : ''}`} data-testid="mode-badge">{modeWord}</span>
         </span>
-        <nav className="shell-nav" aria-label="Pages">
-          <a href="#main" aria-current="page">MCP door</a>
-        </nav>
-        <TopMenu
+        <ShellMenu
           mode={flow ? { value: flow.source === "real" ? "real" : "mock", onChange: async (v) => { if (v === "real" && !flow.realAvailable) { onModeRefused(flow.realReason || 'No live backend'); return; } try { await api.setMode(v); onModeSwitched(); } catch (e) { onModeRefused(e.message || 'No live backend'); } }, realAvailable: Boolean(flow.realAvailable), realHint: flow.realReason || 'No live backend' } : undefined}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
-          present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter" }}
+          present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Present (P)" }}
           talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
           help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
           onReset={reset}
+          version={packageInfo.version}
+          onVersion={() => setHelpOpen(true)}
+          shelfHeaders={() => ({ "x-workspace": currentWorkspace() })}
         >
-          <ShelfLink headers={() => ({ "x-workspace": currentWorkspace() })} />
-          <VerifyMark id="agent-mcp-door-demo" headers={() => ({ "x-workspace": currentWorkspace() })} />
-        </TopMenu>
+          <ShellNavigation><a href="#main" aria-current="page">MCP door</a></ShellNavigation>
+        </ShellMenu>
       </header>
     <main id="main" className={`app${presenter ? ' app--presenter' : ''}`}>
-      <PrivilegeCheck />
+      <div className="gateway-region"><PrivilegeCheck headers={() => ({ "x-workspace": currentWorkspace() })} /></div>
       {error && <p role="alert" className="app__error">Could not load the walkthrough: {error}. Run <code>npm run doctor</code>.</p>}
       {modeNote && <p className="app__note" role="status" data-testid="mode-note">{modeNote}</p>}
       {resetNote && <p className="app__note" role="status">{resetNote}</p>}
@@ -206,7 +205,7 @@ export default function App() {
         </>
       )}
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
-      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/agent-mcp-door-demo-LAB#readme" />
+      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/agent-mcp-door-demo-LAB#readme" title={`About ${APP_NAME} ${packageInfo.version}`} storageKey="mcpdoor-help-dialog" />
 
     </main>
     <ModeModal mode="mock" lines={MODE_LINES} storageKey="mcpdoor-mode" />

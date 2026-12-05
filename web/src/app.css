@@ -22,88 +22,74 @@ html { font-size: var(--fs, 16px); }
   vertical-align: 2px;
 }
 
-/* Shell bar (section 1): Core Dark in both themes, Ping Red gradient rule, full-bleed (the -16px cancels the body
-   gutter); wraps at 600px. position: relative anchors the TopMenu sign-in slot. */
+/* Core Dark shell: one row at 900px and above; intermediate widths move secondary tools into Menu. */
 .shell-bar {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 20px;
+  gap: var(--s-3);
+  min-height: 56px;
   margin: 0 -16px;
-  padding: 10px 20px;
+  padding: 8px 20px;
   background: var(--box-dark);
   color: var(--on-box);
-  border-bottom: 3px solid transparent;
-  border-image: var(--accent-gradient) 1;
+  border-bottom: 1px solid var(--shell-edge);
 }
-
-.shell-bar h1 {
-  margin: 0;
-  color: var(--on-box);
-  font-size: 1.2rem;
+.shell-bar h1 { min-width: 0; margin: 0; overflow: hidden; color: var(--on-box); font-size: 1.2rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.shell-brand { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--s-2); min-width: 0; overflow: hidden; }
+.shell-logo { flex: 0 0 auto; border-radius: var(--r-sm); }
+.shell-badge { flex: none; padding: 2px 8px; border: 1px solid var(--on-box-line); border-radius: var(--r-pill); color: var(--on-box); font-size: 13px; font-weight: var(--w-bold); white-space: nowrap; }
+.shell-badge--real { border-color: var(--on-box-real); color: var(--on-box-real); }
+.shell-menu { display: flex; justify-content: flex-end; min-width: 0; }
+.shell-bar .shell-right { min-width: 0; margin-left: 0; padding-left: 0; }
+.shell-bar .top-menu__row { min-width: 0; flex-wrap: nowrap; gap: var(--s-1); }
+.shell-bar .seg, .shell-bar .top-menu__extra { flex: none; flex-wrap: nowrap; }
+.shell-bar .top-menu__row > .tbtn,
+.shell-bar .top-menu__row > .seg > button { box-sizing: border-box; height: auto; min-height: 36px; white-space: nowrap; }
+.shell-bar .top-menu__row > .seg { height: 36px; align-items: stretch; }
+.shell-bar .top-menu__row > .seg > button { min-height: 0; padding-inline: 12px; }
+.shell-bar .top-menu__row > .seg > button[aria-disabled="true"] { color: var(--on-box-line); background: transparent; border-color: transparent; }
+.shell-bar .top-menu__row > a.tbtn { flex: none; white-space: nowrap; }
+.shell-bar .top-menu__extra .verify__badge { color: var(--text); white-space: nowrap; }
+.shell-bar .top-menu__extra .verify__note, .shell-bar .top-menu__extra .verify__icon { display: none; }
+.top-menu__row > .shell-sheet-tools { display: none; }
+.shell-bar .sheet > .shell-sheet-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.shell-bar .sheet .mode-chip[data-mode="mock"] { color: var(--text); }
+.shell-bar .sheet .mode-chip[data-mode="real"] { color: var(--status-warn); }
+.shell-bar .sheet [data-testid="verify-mark"] .verify__badge { min-height: 44px; padding: 0; color: var(--text); }
+.shell-bar .sheet { top: 100%; }
+.shell-nav { display: inline-flex; flex: none; gap: var(--s-1); }
+.shell-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--on-box) 30%, transparent); border-radius: var(--r-sm); color: var(--on-box); font-size: 13px; font-weight: var(--w-semi); text-decoration: none; white-space: nowrap; }
+.shell-nav a:hover { border-color: var(--on-box); }
+.shell-nav a[aria-current="page"] { background: color-mix(in srgb, var(--on-box) 16%, transparent); border-color: var(--on-box); box-shadow: inset 0 -3px 0 var(--on-box-line); color: var(--on-box); font-weight: var(--w-bold); }
+.top-menu__row > .shell-nav { display: none; }
+.shell-bar .sheet .sheet-views { display: grid; }
+.shell-bar .sheet .sheet-views a { min-height: 44px; color: var(--text); border-color: var(--border); }
+.shell-bar .sheet .sheet-views a[aria-current="page"] { background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--accent-line); color: var(--text); }
+.gateway-region { min-height: 76px; }
+@media (max-width: 1399px) {
+  .shell-bar .top-menu__row > [data-testid="presenter"],
+  .shell-bar .top-menu__row > [data-testid="talk-track-toggle"],
+  .shell-bar .top-menu__row > [data-testid="shelf-link"],
+  .shell-bar .top-menu__row > [data-testid="help-link"],
+  .shell-bar .top-menu__row > [data-testid="version"],
+  .shell-bar .top-menu__row > [data-testid="reset"] { display: none; }
+  .shell-bar .top-menu__row > .tbtn.shell__menu { display: inline-flex; }
 }
-
-.shell-brand  { display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-width: 0; }
-
-.shell-logo {
-  flex: 0 0 auto;
-  border-radius: 4px;
+@media (min-width: 940px) { .top-menu__row > .shell-nav { display: inline-flex; } }
+@media (max-width: 939px) {
+  .shell-bar .top-menu__row > .shell-nav, .shell-bar .top-menu__extra { display: none; }
+  .shell-bar .top-menu__row > .tbtn.shell__menu { display: inline-flex; }
 }
-
-.shell-badge {
-  padding: 2px 8px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--accent-gradient);
-  color: var(--on-accent);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.shell-badge--real {
-  border-color: var(--status-warn);
-  background: var(--surface-2);
-  color: var(--status-warn);
-}
-
-.shell-nav {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.shell-nav a {
-  padding: 4px 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: var(--on-box);
-  font-size: 0.85rem;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.shell-nav a:hover {
-  border-color: var(--on-box);
-}
-
-.shell-nav a[aria-current="page"] {
-  background: var(--accent-gradient);
-  color: var(--on-accent);
-  font-weight: 600;
-}
-
-/* TopMenu renders .top-menu.shell-right; its own layout stays. */
-.shell-bar .shell-right {
-  margin-left: auto;
+/* The pinned dialog computes its desktop position on mount. Keep that geometry within
+   the compact tool viewport after a wide-to-compact resize; <=600px is already a bottom sheet. */
+@media (min-width: 601px) and (max-width: 1399px) {
+  .fd-panel[data-placement] {
+    left: max(8px, min(var(--fd-x), calc(100vw - var(--fd-w) - 8px)));
+    width: min(var(--fd-w), calc(100vw - 16px));
+    max-width: calc(100vw - 16px);
+  }
 }
 
 /* The page's own title row, below the privilege check: story title and intro, the workspace field at the right. */
@@ -144,7 +130,7 @@ html { font-size: var(--fs, 16px); }
 .app__note {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .mode-toggle {
@@ -160,14 +146,14 @@ html { font-size: var(--fs, 16px); }
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
 
 .mode-toggle__hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .workspace {
@@ -178,7 +164,7 @@ html { font-size: var(--fs, 16px); }
 
 .workspace__label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -249,7 +235,7 @@ html { font-size: var(--fs, 16px); }
   align-items: center;
   gap: 6px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -350,13 +336,13 @@ html { font-size: var(--fs, 16px); }
 
 .actors__desc {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.3;
 }
 
 .keys {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .app__error {
@@ -376,20 +362,10 @@ html { font-size: var(--fs, 16px); }
 }
 
 @media (max-width: 600px) {
-  .shell-bar {
-    padding: 10px 16px;
-  }
-
-  .shell-nav {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .page-head h2 {
-    font-size: 18px;
-  }
-
-  .workspace__input {
-    width: 8rem;
-  }
+  .shell-bar { padding: 8px 16px; gap: var(--s-2); }
+  .shell-bar > .shell-brand > [data-testid="mode-badge"],
+  .shell-bar .top-menu__row > .seg[role="group"][aria-label="Mode"],
+  .shell-bar .top-menu__row > .hide-sm { display: none; }
+  .page-head h2 { font-size: 18px; }
+  .workspace__input { width: 8rem; }
 }

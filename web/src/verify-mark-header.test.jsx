@@ -16,6 +16,7 @@ function stubFetch(shelfPayload) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
     const u = String(url);
     if (u === '/api/shelf') return json(shelfPayload);
+    if (u.endsWith('/api/info')) return json({ source: FLOW.source, realAvailable: FLOW.realAvailable, realReason: FLOW.realReason });
     if (u.endsWith('/api/flow')) return json(FLOW);
     return json({ reset: 'ok', workspace: 'default', resets: 1 });
   });
@@ -32,7 +33,7 @@ describe('verification mark in the header', () => {
     expect(document.querySelectorAll('.verify')).toHaveLength(1);
     expect(bar.getByText('Verified').closest('.verify')).toHaveAttribute('title', expect.stringContaining('Every hop run on the mock'));
     const shelfCalls = spy.mock.calls.filter(([u]) => u === '/api/shelf');
-    expect(shelfCalls.length).toBeGreaterThanOrEqual(2); // the Shelf link and the mark
+    expect(shelfCalls).toHaveLength(1); // one shared response supplies the Shelf link and the mark
     for (const [, init] of shelfCalls) expect(init.headers['x-workspace']).toBe('default');
   });
 
