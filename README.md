@@ -12,7 +12,7 @@ The walkthrough: the company publishes its connector to the AI assistant's catal
 
 **Mock mode (the default, and the only mode).** Everything runs in this process with no setup: the story, every host (all end in `.example` or `.invalid`), every token (labelled "MOCK: teaching values only"), the approval, and the W3C `traceparent` shown for each hop. A netguard refuses every non-loopback socket, DNS lookup, fetch and UDP send, and a test proves zero attempts. No tenant, no credentials, no outbound network.
 
-**Live mode.** This app has none, so the Live button in the header is shown but disabled, with the reason beside it. `MODE=live` is refused, never silently turned into mock. The banner says what is simulated on every view, presenter mode included.
+**Live mode.** This app has none, so the Live button in the header is shown but disabled, with the reason beside it. `MODE=live` is refused, never silently turned into mock. The page opens on a MOCK modal that says what is simulated (shown once per browser session, presenter mode included).
 
 ## Run from a clone
 
@@ -32,9 +32,9 @@ Using it:
 
 - **Talk track:** pick a hop to jump to it; the panel shows what to say. **Simulate** walks the 22 arrows; **Speed** sets the time per step; the **movie reel** jumps to any message and shows its wire form, the participants' details and the mock `traceparent`.
 - **Movable boxes:** drag a participant box along the top; its lifeline and every arrow move with it. **Reset** (step bar) or **Reset demo** (header) puts the boxes back and refits the view.
-- **Presenter:** the Presenter button (or `P`) hides the intro and enlarges the talk track. `→` next, `←` back, `Esc` leaves. The banner and the Mock / Live toggle stay.
+- **Presenter:** the Presenter button (or `P`) hides the intro and enlarges the talk track. `→` next, `←` back, `Esc` leaves. The Mock / Live toggle stays.
 - **Workspace:** the Workspace field (default `default`) scopes the mock trace. Two workspaces never share a trace id; **Reset demo** clears the current workspace only.
-- **Branding:** copy `customer.config.example.json` to `customer.config.json` and edit the three cast values (`brand`, `program`, `host`). It is git-ignored and read on every request. The story text uses `{{castBrand}}`, `{{castProgram}}` and `{{castHost}}` tokens, and a test fails on any undefined token.
+- **Branding:** the default story is **AirGuard Airlines** (program AirGuard Miles, host `airguard`, so `mcp.airguard.example`). Copy `customer.config.example.json` to `customer.config.json` and edit the three cast values to override it (`brand`, `program`, `host`). It is git-ignored and read on every request. The story text uses `{{castBrand}}`, `{{castProgram}}` and `{{castHost}}` tokens, and a test fails on any undefined token.
 - **Diagram data:** the story is `diagram-studio/1` JSON in `server/diagrams/` (`mcp-door.json`, plus `mcp-door.annotations.json` for the payloads and reel details), loaded by name. Nothing builds nodes or edges by hand.
 
 ## Settings file
@@ -65,7 +65,7 @@ If the port is taken:
 
 ## Mock and live modes
 
-The header of the page has a **Mock / Live** toggle, and the banner shows the same mode. Mock is pressed. Live is disabled because this walkthrough has no live backend; hover it, or read the hint beside it, for the reason. `GET /api/mode` returns `{ mode, available, live }`, and there is no route that switches mode.
+The header of the page has a **Mock / Live** toggle, and the page opens on a MOCK modal that says the same. Mock is pressed. Live is disabled because this walkthrough has no live backend; hover it, or read the hint beside it, for the reason. `GET /api/mode` returns `{ mode, available, live }`, and there is no route that switches mode.
 
 ## Health, doctor and reset
 
@@ -110,7 +110,9 @@ npm test
 
 ## Real mode: through the PingOne Privilege gateway
 
-Real mode here is one live call through the SE PingOne Privilege gateway
+**This build is Mock only: Real is not reachable.** `POST /api/mode` with `real` is always `409`, and `POST /api/gateway-check` is gated by mode: it answers `409 {"error":"mock_mode"}` before it reads any gateway setting, builds a door or touches the network, even when the `AMD_GW_*` settings exist, and netguard permits no gateway origin. The rest of this section describes the hop a Real mode would run.
+
+Real mode here would be one live call through the SE PingOne Privilege gateway
 (`https://mcpgw.ai-demo.ping-devops.com`) with an agent access key from the shared settings
 file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 
@@ -123,7 +125,7 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Caller | agent access key `AMD_GW_KEY_LAB_AGENT` (write-only, never shown) |
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
+**What would run in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
 page) — one live `tools/list` through the door with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `AMD_GW_URL`, `AMD_GW_APPS`,

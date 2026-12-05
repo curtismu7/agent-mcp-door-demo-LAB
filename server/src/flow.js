@@ -5,7 +5,7 @@ import { scanHosts } from './safety.js';
 import { rawStory } from './story.js';
 import { traceFor } from './trace.js';
 
-export const DEFAULT_CAST = { castBrand: 'Northwind Air', castProgram: 'Northwind Miles', castHost: 'northwind' };
+export const DEFAULT_CAST = { castBrand: 'AirGuard Airlines', castProgram: 'AirGuard Miles', castHost: 'airguard' };
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
 

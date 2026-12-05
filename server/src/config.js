@@ -9,7 +9,7 @@ export function modeFrom(env = process.env) {
   return m;
 }
 
-// What the page needs for its toggle and banner.
+// What the page needs for its toggle and the mode badge.
 // Rule 19 fields: source (mock|real), realAvailable and realReason — this walkthrough is mock only, so Real is never available.
 export function modeInfo(env = process.env) {
   const mode = modeFrom(env);

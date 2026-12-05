@@ -10,7 +10,12 @@ import { buildNodeDetail, buildReelSteps } from './lib/reel.js';
 import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import TopMenu, { applyFontSize } from './top-menu/TopMenu.jsx';
+import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import HelpDialog from "./help-dialog/HelpDialog.jsx";
+import { HELP_SECTIONS } from "./helpContent";
+import talkMd from "../../docs/talk-track.md?raw";
 import PrivilegeCheck from "./privilege-check/PrivilegeCheck.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 const THEME_KEY = "mcpdoor.theme";
 const THEMES = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]];
@@ -29,11 +34,25 @@ export const APP_NAME = 'Agent Meets the MCP Door LAB';
 // The hop the focused message belongs to (null while the walkthrough is off).
 export const hopFor = (hops, step) => (step < 0 ? null : hops.find((h) => step >= h.first && step <= h.last) || null);
 
-// Rule 2: the banner is on every view, presenter mode and the error view included, and says what is simulated and in which mode.
-export const bannerText = 'Every host, token, approval and trace id here is a teaching value. Nothing talks to a real tenant, and this page makes no call to one.';
+// Rule 2: the page opens on the Real-or-mock modal (shared mode-modal). This lab has a mock mode only (the server refuses MODE=live), so the mode is fixed
+// and there is no Real line to write: Live stays disabled in the toggle. /api/info always says realAvailable:false, so the page's gateway card never calls
+// POST /api/gateway-check, and that route is gated by mode on the server (409 mock_mode before any network access), so the line holds for the server too.
+export const MODE_LINES = {
+  mock: 'Every host, token, approval and trace id here is a teaching value. Nothing here calls a tenant or gateway: the gateway card only reports that Real is unavailable.',
+};
 
 export default function App() {
   const [flow, setFlow] = useState(null);
+  const [talkOpen, setTalkOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const talkSteps = (() => {
+    const steps = []; let n = 0;
+    for (const line of talkMd.split("\n")) {
+      const m = line.match(/^\d+\.\s+(?:"(.+?)"|\*\*(.+?)\.\*\*\s*(.*))$/);
+      if (m) { n += 1; steps.push({ id: `s${n}`, title: (m[1] || m[2]).slice(0, 60), say: m[1] || m[3] }); }
+    }
+    return steps.length ? steps : [{ id: "s1", title: "Talk track", say: talkMd.slice(0, 600) }];
+  })();
   const [error, setError] = useState(null);
   const [presenter, setPresenter] = useState(false);
   const [workspace, setWorkspace] = useState(currentWorkspace);
@@ -63,7 +82,7 @@ export default function App() {
   }, []);
   useEffect(() => load(), [load, workspace]);
 
-  // Rule 19: after a mode switch (or a refusal) the view reloads, so the banner and every hop show the mode the server answered with.
+  // Rule 19: after a mode switch (or a refusal) the view reloads, so the header mode and every hop show the mode the server answered with.
   const [modeNote, setModeNote] = useState('');
   const onModeSwitched = () => { setModeNote(''); load(); };
   const onModeRefused = (reason) => setModeNote(reason);
@@ -130,7 +149,8 @@ export default function App() {
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter" }}
-          help={{ href: "https://github.com/curtismu7/agent-mcp-door-demo-LAB#readme" }}
+          talkTrack={{ active: talkOpen, onToggle: () => setTalkOpen((v) => !v) }}
+          help={{ onClick: () => setHelpOpen(true), title: "What this lab is, and what is simulated" }}
           onReset={reset}
         >
           <ShelfLink headers={() => ({ "x-workspace": currentWorkspace() })} />
@@ -138,17 +158,13 @@ export default function App() {
         </TopMenu>
       </header>
     <main id="main" className={`app${presenter ? ' app--presenter' : ''}`}>
-      {/* the gateway card is its own widget state: its retry button and the StepBar Simulate never compete for primary (ui-pattern: allow P9 the Privilege gateway card is chrome above the walkthrough; the page's one primary is StepBar Simulate) */}
-      <PrivilegeCheck primaryRetry />
-      <div className="banner" role="note" data-testid="sim-banner" data-state={flow?.mode === 'live' ? 'live' : 'mock'}>
-        <strong>{modeWord}. Simulated.</strong> {bannerText}
-      </div>
+      <PrivilegeCheck />
       {error && <p role="alert" className="app__error">Could not load the walkthrough: {error}. Run <code>npm run doctor</code>.</p>}
       {modeNote && <p className="app__note" role="status" data-testid="mode-note">{modeNote}</p>}
       {resetNote && <p className="app__note" role="status">{resetNote}</p>}
       <div className="page-head">
         <div className="page-head__text">
-          <h2>{flow ? flow.title : 'Loading the walkthrough'}</h2>
+          <h2><span className="step-num" aria-hidden="true">1</span>{flow ? flow.title : 'Loading the walkthrough'}</h2>
           {flow && !presenter && <p className="page-head__intro">{flow.intro}</p>}
         </div>
         <form className="workspace" onSubmit={submitWorkspace}>
@@ -164,7 +180,7 @@ export default function App() {
           <section className="track" aria-label="Talk track">
             {hop ? (
               <article className="track__now" data-testid="track-now">
-                <h2>Hop {hop.n}: {hop.title}</h2>
+                <h2><span className="step-num" aria-hidden="true">{hop.n}</span>{hop.title}</h2>
                 <p>{hop.say}</p>
               </article>
             ) : (
@@ -189,7 +205,11 @@ export default function App() {
           {!presenter && <p className="keys">Keys: → next hop step, ← previous, P presenter, Esc leave presenter. Drag a box to move it; Reset puts it back. Brand and names come from <code>customer.config.json</code>. Workspace <b>{flow.workspace}</b>.</p>}
         </>
       )}
+      <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
+      <HelpDialog isOpen={helpOpen} onClose={() => setHelpOpen(false)} sections={HELP_SECTIONS} docsUrl="https://github.com/curtismu7/agent-mcp-door-demo-LAB#readme" />
+
     </main>
+    <ModeModal mode="mock" lines={MODE_LINES} storageKey="mcpdoor-mode" />
     </>
   );
 }

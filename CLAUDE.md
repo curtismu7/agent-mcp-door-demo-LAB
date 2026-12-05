@@ -11,7 +11,7 @@ Tier: Demo. A member's own AI agent reaches an enterprise MCP door: a movable Re
 
 ## How it is built
 
-- The story is `diagram-studio/1` data: `server/diagrams/mcp-door.json` (participants, 22 messages, 9 hops) and `mcp-door.annotations.json` (payload per message, reel details per participant). `server/src/story.js` loads and validates it (validator copied from the studio: `diagramStudio.js`). `{{castBrand}}`, `{{castProgram}}`, `{{castHost}}` are filled from `customer.config.json` by `flow.js`; a test fails on an undefined token, a non-`.example` host or a forbidden name.
+- The story is `diagram-studio/1` data: `server/diagrams/mcp-door.json` (participants, 22 messages, 9 hops) and `mcp-door.annotations.json` (payload per message, reel details per participant). `server/src/story.js` loads and validates it (validator copied from the studio: `diagramStudio.js`). `{{castBrand}}`, `{{castProgram}}`, `{{castHost}}` are filled from `customer.config.json` by `flow.js` (default cast: AirGuard Airlines / AirGuard Miles / `airguard`, the fleet's airline default); a test fails on an undefined token, a non-`.example` host or a forbidden name.
 - Web: `lib/layout.js` (pure: diagram to React Flow nodes and edges, drag offsets), `components/SequenceDiagram.jsx`, `Reel`, `StepBar`, `ModeToggle`, `ActorHeader`; `lib/api.js` sends `X-Workspace`. Participant boxes are draggable in x only; Reset restores them (REFIT event).
 - Workspaces (rule 13): `X-Workspace` header, default `default`, capped table; reset clears the current workspace's mock trace only. Mock W3C `traceparent` per message (rule 14), labelled mock.
 - Mode: `server/src/config.js`. Only `mock`; `MODE=live` is refused (no silent fallback); the toggle shows Live disabled with the reason.
@@ -19,7 +19,7 @@ Tier: Demo. A member's own AI agent reaches an enterprise MCP door: a movable Re
 
 ## Rules that bite
 
-- Loopback bind only (0.0.0.0 inside Docker only, published on 127.0.0.1); Host check; same-origin writes; zero outbound network (netguard with self-test and a mutation test); no customer, tenant, product-owner or personal names or ids; only `.example` / `.invalid` hosts.
+- Loopback bind only (0.0.0.0 inside Docker only, published on 127.0.0.1); Host check; same-origin writes; zero outbound network (netguard with self-test and a mutation test; `POST /api/gateway-check` is gated by mode and always 409s here, before any network access or netguard permit, even with `AMD_GW_*` set); no customer, tenant, product-owner or personal names or ids; only `.example` / `.invalid` hosts.
 - Styling: the vendored `web/src/standalone-ui.css` is byte-identical to the parent's `shared/standalone-ui.css` (never edit it; re-vendor). App CSS: tokens only, no colour literals, no `!important`, no italics, no `prefers-color-scheme`, no id selectors, kebab-case BEM, breakpoints 600 and 900. A repo test checks it.
 - Diagram text is rendered as text, never HTML. A row's height comes from explicit line breaks, so `wrapText` breaks long messages; payloads are monospace.
 - Do not use `crypto.generateKeyPair(Sync)` for EC. Show tokens raw (education) but never a real credential.
