@@ -34,7 +34,7 @@ Using it:
 - **Movable boxes:** drag a participant box along the top; its lifeline and every arrow move with it. **Reset** (step bar) or **Reset demo** (header) puts the boxes back and refits the view.
 - **Presenter:** the Presenter button (or `P`) hides the intro and enlarges the talk track. `→` next, `←` back, `Esc` leaves. The Mock / Live toggle stays.
 - **Workspace:** the Workspace field (default `default`) scopes the mock trace. Two workspaces never share a trace id; **Reset demo** clears the current workspace only.
-- **Branding:** the default story is **AirGuard Airlines** (program AirGuard Miles, host `airguard`, so `mcp.airguard.example`). Copy `customer.config.example.json` to `customer.config.json` and edit the three cast values to override it (`brand`, `program`, `host`). It is git-ignored and read on every request. The story text uses `{{castBrand}}`, `{{castProgram}}` and `{{castHost}}` tokens, and a test fails on any undefined token.
+- **Branding:** the default story is **PingAir Airlines** (program PingAir Miles, host `pingair`, so `mcp.pingair.example`). Copy `customer.config.example.json` to `customer.config.json` and edit the three cast values to override it (`brand`, `program`, `host`). It is git-ignored and read on every request. The story text uses `{{castBrand}}`, `{{castProgram}}` and `{{castHost}}` tokens, and a test fails on any undefined token.
 - **Diagram data:** the story is `diagram-studio/1` JSON in `server/diagrams/` (`mcp-door.json`, plus `mcp-door.annotations.json` for the payloads and reel details), loaded by name. Nothing builds nodes or edges by hand.
 
 ## Settings file
