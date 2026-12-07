@@ -7,6 +7,7 @@ import { DEFAULT_CAST, buildFlow, loadCast, storyText, unfilled } from '../src/f
 import { DIAGRAM_NAMES, annotationProblems, loadStory, rawStory } from '../src/story.js';
 import { validateDiagram } from '../src/diagramStudio.js';
 import { scanHosts, scanKeys } from '../src/safety.js';
+import { AIRLINE, findRetiredNames } from '../src/brand/airlineBrand.js';
 
 test('the story is diagram-studio/1 data loaded by name: 9 participants, 22 messages, 9 hops that cover every message once, in order', () => {
   assert.deepEqual(DIAGRAM_NAMES, ['mcp-door']);
@@ -52,18 +53,18 @@ test('the default story names no real company or customer', () => {
   for (const word of ['united', 'mileageplus', 'datapower', 'optum', 'uhg', 'unitedhealth']) assert.ok(!filled.includes(word), word);
 });
 
-test('the default cast is AirGuard Airlines, and the rendered default run names no retired brand', () => {
-  assert.deepEqual(DEFAULT_CAST, { castBrand: 'AirGuard Airlines', castProgram: 'AirGuard Miles', castHost: 'airguard' });
+test('the default cast is PingAir Airlines, and the rendered default run names no retired brand', () => {
+  assert.deepEqual(DEFAULT_CAST, { castBrand: AIRLINE.name, castProgram: AIRLINE.loyaltyProgram, castHost: AIRLINE.host });
   const flow = buildFlow(DEFAULT_CAST);
-  assert.match(flow.title, /AirGuard Airlines's MCP door/);
-  assert.ok(flow.diagram.edges[0].label.startsWith('AirGuard Airlines publishes'));
+  assert.match(flow.title, new RegExp(`${AIRLINE.name}'s MCP door`));
+  assert.ok(flow.diagram.edges[0].label.startsWith(`${AIRLINE.name} publishes`));
   // Everything the page renders: the filled diagram (title, lede, participants, edge labels), the annotations, the hops and the payloads.
   const rendered = JSON.stringify(flow) + storyText('mcp-door');
-  assert.ok(rendered.includes('AirGuard Airlines'));
+  assert.ok(rendered.includes(AIRLINE.name));
   assert.deepEqual(unfilled(rendered, DEFAULT_CAST), []);
-  assert.ok(!/\ba AirGuard/i.test(rendered), 'the story must not put "a" before AirGuard (use "the" or "member of")');
-  const retired = ['Fabrikam', 'Northwind', 'Contoso', 'Harbor', 'Vellum', 'Skyline', 'Meridian', 'Tessera', 'SkyHigh', 'AeroGuard Air', 'Larkspur', 'Aurelia', 'Mock Air'];
-  for (const name of retired) assert.ok(!rendered.toLowerCase().includes(name.toLowerCase()), `retired name in the rendered default run: ${name}`);
+  const legacyRetired = ['Fabrikam', 'Northwind', 'Contoso', 'Harbor', 'Vellum', 'Skyline', 'Meridian', 'Tessera', 'SkyHigh', 'AeroGuard Air', 'Larkspur', 'Aurelia', 'Mock Air'];
+  for (const name of legacyRetired) assert.ok(!rendered.toLowerCase().includes(name.toLowerCase()), `retired name in the rendered default run: ${name}`);
+  assert.deepEqual(findRetiredNames(rendered), []);
 });
 
 test('customer.config.json changes the cast; bad values fall back, extra keys are ignored', () => {

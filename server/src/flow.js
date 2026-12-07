@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { scanHosts } from './safety.js';
 import { rawStory } from './story.js';
 import { traceFor } from './trace.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
-export const DEFAULT_CAST = { castBrand: 'AirGuard Airlines', castProgram: 'AirGuard Miles', castHost: 'airguard' };
+export const DEFAULT_CAST = { castBrand: AIRLINE.name, castProgram: AIRLINE.loyaltyProgram, castHost: AIRLINE.host };
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
 
